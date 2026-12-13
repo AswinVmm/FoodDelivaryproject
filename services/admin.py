@@ -163,11 +163,21 @@ def view_all_users():
                     f"User ID: {user[0]} | Username: {user[1]} | Email: {user[2]} | Phone: {user[3]} | Role: {user[4]} | Created At: {user[5]}"
                 )
                 print("-"*40)
-            choice = input("Do you want to filter by role?(yes/no)")
-            if choice.lower == "yes":
-                r = input("Enter role to be filtered out(customer or restaurant or admin):")
-                filtered_result = filter(lambda x: x[4]==r,users)
-                print(list(filtered_result))
+            choice = input("Do you want to filter by role? (yes/no): ").strip().lower()
+            if choice == "yes":
+                role = input(
+                    "Enter role to filter by (customer, restaurant, or admin): "
+                ).strip().lower()
+                filtered_result = [user for user in users if user[4].lower() == role]
+                if filtered_result:
+                    for user in filtered_result:
+                        print(
+                            f"User ID: {user[0]} | Username: {user[1]} | Email: {user[2]} | "
+                            f"Phone: {user[3]} | Role: {user[4]} | Created At: {user[5]}"
+                        )
+                        print("-" * 40)
+                else:
+                    print(f"No users found with role '{role}'.")
         else:
             print("No users found.")
     except Exception as e:
@@ -258,7 +268,7 @@ def view_all_orders():
     cursor = None
     try:
         cursor = connection.cursor()
-        cursor.execute("SELECT o.id,u.user_name,r.res_name,a.address,total_amount,order_status,payment_status,created_at FROM orders o INNER JOIN users u ON u.id = o.user_id INNER JOIN restaurants r ON r.id = o.restaurant_id INNER JOIN addresses a ON a.id = o.address_id")
+        cursor.execute("SELECT o.id,u.user_name,r.res_name,a.address,o.total_amount,o.order_status,o.payment_status,o.created_at FROM orders o INNER JOIN users u ON u.id = o.user_id INNER JOIN restaurants r ON r.id = o.restaurant_id INNER JOIN addresses a ON a.id = o.address_id")
         orders = cursor.fetchall()
         if orders:
             for order in orders:
@@ -285,12 +295,24 @@ def view_all_food_items():
         food_items = cursor.fetchall()
         if food_items:
             for food_item in food_items:
-                print(" | ".join(str(value) for value in food_item))
+                print(
+                    f"Food Item ID: {food_item[0]} | Restaurant name: {food_item[1]} | "
+                    f"Category: {food_item[2]} | Food Name: {food_item[3]} | "
+                    f"Description: {food_item[4]} | Price: {food_item[5]} | "
+                    f"Available: {'yes' if food_item[6] == 1 else 'No'}"
+                )
                 print("-" * 40)
-            choice = input("Do you want to sort by price?(yes/no)")
-            if choice.lower == "yes":
-                sorted_result = sorted(food_items,lambda x:x[5])
-                print(list(sorted_result))
+            choice = input("Do you want to sort by price? (yes/no): ").strip().lower()
+            if choice == "yes":
+                sorted_result = sorted(food_items, key=lambda item: item[5])
+                for food_item in sorted_result:
+                    print(
+                        f"Food Item ID: {food_item[0]} | Restaurant Name: {food_item[1]} | "
+                        f"Category: {food_item[2]} | Food Name: {food_item[3]} | "
+                        f"Description: {food_item[4]} | Price: {food_item[5]} | "
+                        f"Available: {'yes' if food_item[6] == 1 else 'No'}"
+                    )
+                    print("-" * 40)
         else:
             print("No food items found.")
     except Exception as e:
@@ -306,11 +328,15 @@ def view_all_reviews():
     cursor = None
     try:
         cursor = connection.cursor()
-        cursor.execute("SELECT id,u.user_name,r.res_name,order_id,rating,comment FROM reviews rv INNER JOIN  users u ON u.id = rv.user_id INNER JOIN restaurants r ON r.id = rv.restaurant_id")
+        cursor.execute("SELECT rv.id,u.user_name,r.res_name,order_id,rating,comment FROM reviews rv INNER JOIN  users u ON u.id = rv.user_id INNER JOIN restaurants r ON r.id = rv.restaurant_id")
         reviews = cursor.fetchall()
         if reviews:
             for review in reviews:
-                print(" | ".join(str(value) for value in review))
+                print(
+                    f"Review ID: {review[0]} | Username: {review[1]} | "
+                    f"Restaurant: {review[2]} | Order ID: {review[3]} | "
+                    f"Rating: {review[4]} | Comment: {review[5]}"
+                )
                 print("-" * 40)
         else:
             print("No reviews found.")
