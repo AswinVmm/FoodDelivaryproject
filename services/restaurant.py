@@ -1,6 +1,6 @@
 from db import getConnection, closeConnection
 
-def restaurant():
+def restaurant(user_id):
     print("Choose an option:")
     print("1. Create restaurant profile")
     print("2. Add food items")
@@ -17,19 +17,37 @@ def restaurant():
         phone = input("Enter your restaurant phone: ")
         rating = float(input("Enter your restaurant rating: "))
         is_open = int(input("Is the restaurant open? (1 for yes/0 for no, default 1): ") or "1")
-        restaurant_profile(restaurant_name, restaurant_description, address, city, phone, rating, is_open)
+        restaurant_profile(user_id, restaurant_name, restaurant_description, address, city, phone, rating, is_open)
+        menu_choice = input("Do you want to return to the main menu? (yes/no): ")
+        if menu_choice.lower() == "yes":
+            restaurant(user_id)
     elif choice == "2":
-        add_food_items()
+        add_food_items(user_id)
+        menu_choice = input("Do you want to return to the main menu? (yes/no): ")
+        if menu_choice.lower() == "yes":
+            restaurant(user_id)
     elif choice == "3":
-        update_food_items()
+        update_food_items(user_id)
+        menu_choice = input("Do you want to return to the main menu? (yes/no): ")
+        if menu_choice.lower() == "yes":
+            restaurant(user_id)
     elif choice == "4":
         delete_food_items()
+        menu_choice = input("Do you want to return to the main menu? (yes/no): ")
+        if menu_choice.lower() == "yes":
+            restaurant(user_id)
     elif choice == "5":
-        view_menu()
+        view_menu(user_id)
+        menu_choice = input("Do you want to return to the main menu? (yes/no): ")
+        if menu_choice.lower() == "yes":
+            restaurant(user_id)
     elif choice == "6":
-        view_orders()
+        view_orders(user_id)
+        menu_choice = input("Do you want to return to the main menu? (yes/no): ")
+        if menu_choice.lower() == "yes":
+            restaurant(user_id)
 
-def restaurant_profile(restaurant_name, restaurant_description, address, city, phone, rating, is_open):
+def restaurant_profile(user_id, restaurant_name, restaurant_description, address, city, phone, rating, is_open):
     connection = getConnection()
     if connection is None:
         print("Failed to connect to the database.")
@@ -38,9 +56,7 @@ def restaurant_profile(restaurant_name, restaurant_description, address, city, p
 
     try:
         cursor = connection.cursor()
-        query = "SELECT id FROM users WHERE user_role = 'restaurant' ORDER BY id DESC LIMIT 1"
-        cursor.execute(query)
-        owner_id = cursor.fetchone()
+        owner_id = user_id
         if not owner_id:
             print("Owner not found.")
             return
@@ -52,7 +68,7 @@ def restaurant_profile(restaurant_name, restaurant_description, address, city, p
     finally:
         closeConnection(connection, cursor)
 
-def add_food_items():
+def add_food_items(user_id):
     connection = getConnection()
     if connection is None:
         print("Failed to connect to the database.")
@@ -61,7 +77,8 @@ def add_food_items():
 
     try:
         cursor = connection.cursor()
-        restaurant_id = int(input("Enter your restaurant ID: "))
+        cursor.execute("SELECT id FROM restaurants WHERE owner_id = %s", (user_id,))
+        restaurant_id = cursor.fetchone()[0]
         category_id = int(input("Enter the category ID for the food item(1 for veg/2 for non-veg): "))
         food_name = input("Enter food name: ")
         food_description = input("Enter food description: ")
@@ -76,7 +93,7 @@ def add_food_items():
     finally:
         closeConnection(connection, cursor)
 
-def update_food_items():
+def update_food_items(user_id):
     connection = getConnection()
     if connection is None:
         print("Failed to connect to the database.")
@@ -85,10 +102,11 @@ def update_food_items():
 
     try:
         cursor = connection.cursor()
+        cursor.execute("SELECT id FROM restaurants WHERE owner_id = %s", (user_id,))
+        restaurant_id = cursor.fetchone()[0]
         choice = input("Do you want to update all details of the food item or just specific ones? (Enter 0 for all or 1 for specific): ")
         if choice == "0":
             food_id = int(input("Enter the food item ID: "))
-            restaurant_id = int(input("Enter your new restaurant ID: "))
             category_id = int(input("Enter the new category ID for the food item(1 for veg/2 for non-veg): "))
             food_name = input("Enter the new food name: ")
             food_description = input("Enter the new food description: ")
@@ -101,34 +119,31 @@ def update_food_items():
         elif choice == "1":
             food_id = int(input("Enter the food item ID: "))
             print("Choose the field to update:")
-            print("1. Restaurant ID")
-            print("2. Category ID")
-            print("3. Food Name")
-            print("4. Food Description")
-            print("5. Price")
-            print("6. Availability")
+            print("1. Category ID")
+            print("2. Food Name")
+            print("3. Food Description")
+            print("4. Price")
+            print("5. Availability")
+            
             field_choice = input("Enter your choice: ")
+           
             if field_choice == "1":
-                new_value = int(input("Enter the new restaurant ID: "))
-                query = "UPDATE food_items SET restaurant_id = %s WHERE id = %s"
-                cursor.execute(query, (new_value, food_id))
-            elif field_choice == "2":
                 new_value = int(input("Enter the new category ID for the food item(1 for veg/2 for non-veg): "))
                 query = "UPDATE food_items SET category_id = %s WHERE id = %s"
                 cursor.execute(query, (new_value, food_id))
-            elif field_choice == "3":
+            elif field_choice == "2":
                 new_value = input("Enter the new food name: ")
                 query = "UPDATE food_items SET food_name = %s WHERE id = %s"
                 cursor.execute(query, (new_value, food_id))
-            elif field_choice == "4":
+            elif field_choice == "3":
                 new_value = input("Enter the new food description: ")
                 query = "UPDATE food_items SET food_description = %s WHERE id = %s"
                 cursor.execute(query, (new_value, food_id))
-            elif field_choice == "5":
+            elif field_choice == "4":
                 new_value = float(input("Enter the updated food price: "))
                 query = "UPDATE food_items SET price = %s WHERE id = %s"
                 cursor.execute(query, (new_value, food_id))
-            elif field_choice == "6":
+            elif field_choice == "5":
                 new_value = int(input("Is the food item available? (1 for yes/0 for no): ")or "1")
                 query = "UPDATE food_items SET is_available = %s WHERE id = %s"
                 cursor.execute(query, (new_value, food_id))
@@ -161,7 +176,7 @@ def delete_food_items():
     finally:
         closeConnection(connection, cursor)
 
-def view_menu():
+def view_menu(user_id):
     connection = getConnection()
     if connection is None:
         print("Failed to connect to the database.")
@@ -170,7 +185,8 @@ def view_menu():
 
     try:
         cursor = connection.cursor()
-        restaurant_id = int(input("Enter your restaurant ID: "))
+        cursor.execute("SELECT id FROM restaurants WHERE owner_id = %s", (user_id,))
+        restaurant_id = cursor.fetchone()[0]
         query = "SELECT * FROM food_items WHERE restaurant_id = %s"
         cursor.execute(query, (restaurant_id,))
         food_items = cursor.fetchall()
@@ -185,7 +201,7 @@ def view_menu():
     finally:
         closeConnection(connection, cursor)
 
-def view_orders():
+def view_orders(user_id):
     connection = getConnection()
     if connection is None:
         print("Failed to connect to the database.")
@@ -194,8 +210,9 @@ def view_orders():
 
     try:
         cursor = connection.cursor()
-        restaurant_id = int(input("Enter your restaurant ID: "))
-        query = "SELECT o.id,u.name,a.address,ft.food_name,ot.quantity,o.total_amount,o.order_status,o.payment_status,o.created_at FROM orders o INNER JOIN users u ON o.user_id = u.id INNER JOIN addresses a ON o.address_id = a.id INNER JOIN order_items ot ON o.id = ot.order_id INNER JOIN food_items ft ON ot.food_item_id = ft.id WHERE o.restaurant_id = %s"
+        cursor.execute("SELECT id FROM restaurants WHERE owner_id = %s", (user_id,))
+        restaurant_id = cursor.fetchone()[0]
+        query = "SELECT o.id,u.id,a.address,ft.food_name,ot.quantity,o.total_amount,o.order_status,o.payment_status,o.created_at FROM orders o INNER JOIN users u ON o.user_id = u.id INNER JOIN addresses a ON o.address_id = a.id INNER JOIN order_items ot ON o.id = ot.order_id INNER JOIN food_items ft ON ot.food_item_id = ft.id WHERE o.restaurant_id = %s"
         cursor.execute(query, (restaurant_id,))
         orders = cursor.fetchall()
         if not orders:
@@ -204,6 +221,7 @@ def view_orders():
         print("Orders:")
         for order in orders:
             print(f"Order ID: {order[0]}, Customer ID: {order[1]}, Address: {order[2]}, Food Item: {order[3]}, Quantity: {order[4]}, Total Price: {order[5]},Order Status: {order[6]}, Payment Status: {order[7]}, Order Time: {order[8]}")
+            print("-" * 40)
     except Exception as e:
         print("Error occurred while fetching orders:", e)
     finally:
