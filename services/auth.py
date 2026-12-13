@@ -38,8 +38,8 @@ def authenticate_user(username, password):
     except Exception as e:
         print("Error occurred while authenticating user:", e)
         return False
-    finally:
-        closeConnection(connection, cursor)
+    # finally:
+    #     closeConnection(connection, cursor)
 
 def register_user(username,email, password, phone, role):
     connection = getConnection()
@@ -57,5 +57,5 @@ def register_user(username,email, password, phone, role):
         return auth()
     except Exception as e:
         print("Error occurred while registering user:", e)
-    finally:
-        closeConnection(connection, cursor)
+    # finally:
+    #     closeConnection(connection, cursor)

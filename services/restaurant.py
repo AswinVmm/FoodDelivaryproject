@@ -27,7 +27,6 @@ def restaurant():
     elif choice == "5":
         view_menu()
     elif choice == "6":
-        owner_id = int(input("Enter your owner ID: "))
         view_orders()
 
 def restaurant_profile(restaurant_name, restaurant_description, address, city, phone, rating, is_open):
@@ -183,5 +182,29 @@ def view_menu():
             print(f"ID: {item[0]}, Name: {item[3]}, Description: {item[4]}, Price: {item[5]}, Available: {'Yes' if item[6] else 'No'}")
     except Exception as e:
         print("Error occurred while fetching menu:", e)
+    finally:
+        closeConnection(connection, cursor)
+
+def view_orders():
+    connection = getConnection()
+    if connection is None:
+        print("Failed to connect to the database.")
+        return
+    cursor = None
+
+    try:
+        cursor = connection.cursor()
+        restaurant_id = int(input("Enter your restaurant ID: "))
+        query = "SELECT o.id,u.name,a.address,ft.food_name,ot.quantity,o.total_amount,o.order_status,o.payment_status,o.created_at FROM orders o INNER JOIN users u ON o.user_id = u.id INNER JOIN addresses a ON o.address_id = a.id INNER JOIN order_items ot ON o.id = ot.order_id INNER JOIN food_items ft ON ot.food_item_id = ft.id WHERE o.restaurant_id = %s"
+        cursor.execute(query, (restaurant_id,))
+        orders = cursor.fetchall()
+        if not orders:
+            print("No orders found for this restaurant.")
+            return
+        print("Orders:")
+        for order in orders:
+            print(f"Order ID: {order[0]}, Customer ID: {order[1]}, Address: {order[2]}, Food Item: {order[3]}, Quantity: {order[4]}, Total Price: {order[5]},Order Status: {order[6]}, Payment Status: {order[7]}, Order Time: {order[8]}")
+    except Exception as e:
+        print("Error occurred while fetching orders:", e)
     finally:
         closeConnection(connection, cursor)

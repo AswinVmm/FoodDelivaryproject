@@ -13,8 +13,7 @@ if user:
         try:
             cursor = connection.cursor()
             cursor.execute(
-                "SELECT user_role FROM users WHERE email = %s",
-                (user["email"],),
+                "SELECT user_role FROM users WHERE email = %s",(user["email"],),
             )
             r = cursor.fetchone()
             role=r[0]
